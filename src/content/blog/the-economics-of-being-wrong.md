@@ -4,7 +4,7 @@ description: "Growth, reliability and risk compete for the same capacity. Compar
 pubDate: 2026-11-06
 heroImage: '/assets/being-wrong.png'
 readingTime: '8 min read'
-tags: ['Decision-making']
+tags: ['Decision-Making']
 ---
 
 A product leader wants to ship a feature that could close a new enterprise customer. An engineering leader wants the same two engineers for a sprint to fix a reliability problem that hasn't caused an outage yet.

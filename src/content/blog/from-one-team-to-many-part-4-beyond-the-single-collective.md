@@ -207,7 +207,7 @@ The future belongs to organizations that can tackle any challenge, seize any opp
 **Organizational systems:**
 
 - [**Thinking in Systems**](https://amzn.to/40UIsdZ) by Donella Meadows: Systems thinking fundamentals for understanding feedback loops and leverage points in organizational design
-- [**The Principles of Product Development Flow**](https://amzn.to/47hrD0E) by Donald Reinertsen: Advanced concepts on queues, capacity allocation, and economic decision-making in dynamic environments
+- [**The Principles of Product Development Flow**](https://link.amazon/B06AhGqzb) by Donald Reinertsen: Advanced concepts on queues, capacity allocation, and economic decision-making in dynamic environments
 - [**Brave New Work**](https://amzn.to/4m6CWO0) by Aaron Dignan: Practical playbook for building evolutionary organizations with decentralized decision-making
 - [**Org Design for Design Orgs**](https://amzn.to/46KZn6A) by Peter Merholz & Kristin Skinner: Structuring cross-functional groups and balancing autonomy with alignment
 

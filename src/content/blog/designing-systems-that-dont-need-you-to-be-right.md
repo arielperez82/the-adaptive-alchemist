@@ -4,7 +4,7 @@ description: 'Bounded exposure, fast feedback and recovery change the economics 
 pubDate: 2026-11-11
 heroImage: '/assets/systems-not-right.png'
 readingTime: '8 min read'
-tags: ['Decision-making']
+tags: ['Decision-Making']
 ---
 
 On August 1, 2012, Knight Capital lost more than $460 million in about 45 minutes. Within days, it needed $400 million in emergency financing to stay alive.

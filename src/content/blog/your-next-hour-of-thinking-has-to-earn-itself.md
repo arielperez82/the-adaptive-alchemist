@@ -4,7 +4,7 @@ description: "You don't need to know when you're done thinking. You need to know
 pubDate: 2026-11-03
 heroImage: '/assets/next-hour.png'
 readingTime: '7 min read'
-tags: ['Decision-making']
+tags: ['Decision-Making']
 ---
 
 Every engineer who works on experimentation learns the same lesson early, usually the embarrassing way. Don't peek.
