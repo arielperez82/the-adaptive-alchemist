@@ -38,6 +38,7 @@
     "lint": "pnpm run lint:format:src && pnpm run lint:format:supabase && pnpm run lint:format:css && pnpm run lint:code:src && pnpm run lint:code:supabase && pnpm run lint:styles && pnpm run lint:md",
     "lint:fix": "pnpm run lint:format:src:fix && pnpm run lint:format:supabase:fix && pnpm run lint:format:css:fix && pnpm run lint:code:src:fix && pnpm run lint:code:supabase:fix && pnpm run lint:styles:fix && pnpm run lint:md:fix",
     "test:tinybird": "cd tinybird && tb test run",
+    "test:supabase": "cd supabase/functions/unsubscribe && DENO_NO_PACKAGE_JSON=1 deno test --no-lock --allow-env --allow-net --import-map=deno.json",
     "build:tinybird": "cd tinybird && tb build",
     "generate:llms-txt": "dotenv -- tsx scripts/generate-llms-txt.ts",
     "send-newsletter": "dotenv -- tsx scripts/send-newsletter.ts",

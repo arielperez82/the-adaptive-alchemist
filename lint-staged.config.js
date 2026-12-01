@@ -13,7 +13,8 @@ export default {
     "supabase/functions/**/*.{ts,tsx}": () =>[
       "pnpm run lint:format:supabase:fix",
       "pnpm run lint:code:supabase:fix",
-      "pnpm run check:supabase"
+      "pnpm run check:supabase",
+      "pnpm run test:supabase"
     ],
     "*.{css,astro}":  () => [
       "pnpm run lint:format:css:fix",
