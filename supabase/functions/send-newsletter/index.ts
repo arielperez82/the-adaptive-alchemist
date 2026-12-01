@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+// @deno-types="https://esm.sh/@types/markdown-it@14.1.2/index.d.mts"
 import MarkdownIt from 'markdown-it'
 import { Resend } from 'resend'
 import { serve } from 'std/http/server'
