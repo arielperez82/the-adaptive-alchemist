@@ -1,7 +1,7 @@
 ---
 title: 'Agents are repricing technical debt'
 description: 'Agents pay interest on debt differently than people do, and they make some of it far cheaper to pay off. The debt worth fixing is changing.'
-pubDate: 2026-12-02
+pubDate: 2026-12-03
 heroImage: '/assets/repricing-technical-debt.jpg'
 readingTime: '6 min read'
 tags: ['AI', 'Software Development']
@@ -16,7 +16,7 @@ There's something faintly absurd about paying an agent to research a bug that wa
 
 ## Two problems behind one number
 
-Detours are rare. Agents ignored these references 94% of the time, and the expensive part was never going to be tokens. It's the developer who has to stop and pull an agent back from work nobody asked for.
+Agents ignored these references 94% of the time. Google's numbers don't reveal what the detours cost across all sessions, and tokens aren't what I'd worry about. I'd worry about the developer who has to stop and pull an agent back from work nobody asked for.
 
 The headline also hides two different problems. About two-fifths of the unprompted detours chased tickets that were already closed. That's stale information, and it's a debt problem. More than half went after bugs that were still open, where the comment was accurate and the agent simply widened its own scope.
 
@@ -54,13 +54,13 @@ The decision rule doesn't change. Repay a piece of debt when the full cost of fi
 
 Stale `TODO`s show how. For human readers they were cheap enough to ignore, so cleaning them up never made the cut. Agents added a reader that occasionally acts on them and turned removal into proposals reviewers approve almost every time. The interest stays modest, but automating the repayment changes the calculation.
 
-The same goes for dead feature flags and half-finished migrations: misleading to read, mechanical to fix.
+The same goes for most dead feature flags and half-finished migrations: misleading to read, mechanical to fix.
 
 > Agents change both what technical debt costs to carry and what it costs to pay off.
 
 Debt that weakens verification moves the other way. Agents check their work through tests and CI, so weak tests cap the value of every cheap repayment. Where tests can't reliably verify the changes, I'd invest in test quality before launching a cleanup campaign.
 
-Architectural debt sits outside all of this. Tangled boundaries and a domain model that no longer matches the business take judgment and agreement across teams to fix, as Philippe Kruchten, Robert Nord and Ipek Ozkaya argue in [Managing Technical Debt](https://link.amazon/B0gT5acpC). Cheap mechanical repayment tells you nothing about it.
+Architectural debt is the bigger unknown. Tangled boundaries and a domain model that no longer matches the business take judgment and agreement across teams to fix, as Philippe Kruchten, Robert Nord and Ipek Ozkaya argue in [Managing Technical Debt](https://link.amazon/B0gT5acpC). The evidence shows agents make mechanical repayment cheaper. I haven't found research that measures what they do to the economics of architectural debt, in either direction, and that's the question I most want answered.
 
 ## Agents also add debt faster
 
@@ -72,7 +72,7 @@ The loop that worries me hasn't been measured yet. Existing debt sends agents on
 
 You don't need a lab. Run matched tasks against the original codebase, with stale references removed, with a scope guard that checks whether each change is required by the task, and with both. Compare correct completion, unnecessary changes and the full cost of a verified result.
 
-If deletion cuts the closed-ticket detours and the guard cuts the scope creep, you have two problems with two owners. Then divide the cleanup's cost by the monthly cost it avoids. That payback period is the number Google didn't publish, and it's the one an investment decision needs.
+If deletion cuts the closed-ticket detours and the guard cuts the scope creep, you have two problems with two owners. Then measure how often those conditions show up in your real workload, multiply by the cost avoided per affected task, and compare that monthly saving with the cost of the cleanup. That payback period is the number Google didn't publish, and it's the one an investment decision needs.
 
 ## The background became input
 
