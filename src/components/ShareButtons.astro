@@ -95,8 +95,10 @@ const encodedUrl = encodeURIComponent(url)
       </svg>
     </a>
     <button
-      id="copy-link-button"
-      class="relative rounded-full p-2 text-zinc-500 transition-all duration-300 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+      type="button"
+      data-copy-link
+      data-url={url}
+      class="relative cursor-pointer rounded-full p-2 text-zinc-500 transition-all duration-300 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
       aria-label="Copy link"
       title="Copy link to clipboard"
     >
@@ -117,48 +119,70 @@ const encodedUrl = encodeURIComponent(url)
         </path>
       </svg>
       <span
-        id="copy-tooltip"
-        class="absolute -top-8 left-1/2 -translate-x-1/2 transform whitespace-nowrap rounded bg-zinc-800 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-300 dark:bg-zinc-700"
+        data-copy-tooltip
+        role="status"
+        aria-live="polite"
+        class="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 transform whitespace-nowrap rounded bg-zinc-800 px-2 py-1 text-xs text-white opacity-0 transition-opacity duration-300 dark:bg-zinc-700"
       >
-        Copied!
       </span>
     </button>
   </div>
 </div>
 
 <script>
-  // Handle copy link button functionality
-  function setupCopyLinkButton() {
-    const copyButtons = document.querySelectorAll('#copy-link-button')
+  const CLIPBOARD_TIMEOUT_MS = 1000
+  const FEEDBACK_DURATION_MS = 2000
 
-    copyButtons.forEach((button) => {
-      button.addEventListener('click', async () => {
-        const url = window.location.href
+  const writeWithClipboardApi = (text: string): Promise<boolean> =>
+    Promise.race([
+      navigator.clipboard.writeText(text).then(() => true),
+      new Promise<boolean>((resolve) =>
+        setTimeout(() => resolve(false), CLIPBOARD_TIMEOUT_MS)
+      )
+    ]).catch(() => false)
 
-        try {
-          await navigator.clipboard.writeText(url)
-        } catch (err) {
-          // Fallback for older browsers or non-secure contexts
-          const textArea = document.createElement('textarea')
-          textArea.value = url
-          document.body.appendChild(textArea)
-          textArea.select()
-          document.execCommand('copy')
-          document.body.removeChild(textArea)
-        }
-        const tooltip = button.querySelector('#copy-tooltip')
-        if (tooltip) {
-          tooltip.classList.add('opacity-100')
-
-          setTimeout(() => {
-            tooltip.classList.remove('opacity-100')
-          }, 2000)
-        }
-      })
-    })
+  const writeWithExecCommand = (text: string): boolean => {
+    const textArea = document.createElement('textarea')
+    textArea.value = text
+    textArea.setAttribute('readonly', '')
+    textArea.style.position = 'fixed'
+    textArea.style.opacity = '0'
+    document.body.appendChild(textArea)
+    textArea.select()
+    const copied = document.execCommand('copy')
+    textArea.remove()
+    return copied
   }
 
-  // Set up share buttons when DOM is ready
-  document.addEventListener('DOMContentLoaded', setupCopyLinkButton)
-  document.addEventListener('astro:page-load', setupCopyLinkButton)
+  const copyText = async (text: string): Promise<boolean> =>
+    (await writeWithClipboardApi(text)) || writeWithExecCommand(text)
+
+  const showFeedback = (button: HTMLElement, message: string) => {
+    const tooltip = button.querySelector<HTMLElement>('[data-copy-tooltip]')
+    if (!tooltip) return
+    tooltip.textContent = message
+    tooltip.classList.add('opacity-100')
+    setTimeout(
+      () => tooltip.classList.remove('opacity-100'),
+      FEEDBACK_DURATION_MS
+    )
+  }
+
+  const handleCopyClick = async (button: HTMLElement) => {
+    const url = button.dataset.url ?? window.location.href
+    const copied = await copyText(url)
+    showFeedback(button, copied ? 'Copied!' : 'Copy failed')
+  }
+
+  const setupCopyLinkButtons = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-copy-link]:not([data-copy-bound])')
+      .forEach((button) => {
+        button.dataset.copyBound = 'true'
+        button.addEventListener('click', () => handleCopyClick(button))
+      })
+  }
+
+  setupCopyLinkButtons()
+  document.addEventListener('astro:page-load', setupCopyLinkButtons)
 </script>
