@@ -14,6 +14,11 @@
   html {
     scroll-behavior: smooth;
   }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /* Custom utility classes that can't be replicated with Tailwind */
