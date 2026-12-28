@@ -152,7 +152,7 @@ export default {
               borderBottomColor: theme('colors.zinc.200')
             },
             'thead th': {
-              color: theme('colors.zinc.900'),
+              color: 'var(--tw-prose-headings)',
               fontWeight: '600',
               verticalAlign: 'bottom',
               paddingRight: '0.75rem',
