@@ -8,6 +8,7 @@ import TableOfContents from '@/components/TableOfContents.astro'
 import TagList from '@/components/TagList.astro'
 import { SITE_TITLE } from '@/consts'
 import { extractHeadings } from '@/utils/extract-headings'
+import { getSocialImageUrl } from '@/utils/social-image'
 
 import Layout from './Layout.astro'
 
@@ -48,13 +49,14 @@ const headings = extractHeadings(content)
 
 const siteUrl = Astro.site?.toString() || 'https://www.adaptivealchemist.com'
 const authorUrl = 'https://www.arielperez.io'
+const socialImage = await getSocialImageUrl(heroImage, siteUrl)
 
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: title,
   description: description,
-  image: heroImage ? new URL(heroImage, siteUrl).toString() : undefined,
+  image: socialImage,
   datePublished: pubDate.toISOString(),
   dateModified: updatedDate ? updatedDate.toISOString() : pubDate.toISOString(),
   author: {
@@ -82,7 +84,7 @@ const articleSchema = {
   title={title}
   description={description}
   article={true}
-  image={heroImage}
+  image={socialImage}
   pubDate={pubDate}
   updatedDate={updatedDate}
   tags={tags}

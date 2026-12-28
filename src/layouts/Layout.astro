@@ -26,6 +26,12 @@ const {
   image,
   article = false
 } = Astro.props
+
+// Social crawlers need an absolute image URL
+const socialImage = new URL(
+  image || '/the-adaptive-alchemist-logo-transparent.png',
+  Astro.site
+).toString()
 ---
 
 <!doctype html>
@@ -47,7 +53,7 @@ const {
         basic: {
           title,
           type: article ? 'article' : 'website',
-          image: image || '/the-adaptive-alchemist-logo-transparent.png'
+          image: socialImage
         },
         optional: {
           description,
