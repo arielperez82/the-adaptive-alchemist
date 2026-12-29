@@ -1,158 +1,78 @@
-name: Deploy to Tinybird
+name: Deploy Tinybird
 
 on:
   workflow_dispatch:
     inputs:
-      target_job:
+      action:
+        description: 'check validates against the workspace, stage uploads without going live, promote makes the staged deployment live'
         type: choice
-        description: Select the job to run
         options:
-          - validate
-          - deploy-staging
+          - check
+          - stage
           - promote
-  push:
-    branches:
-      - main
-    paths:
-      - 'tinybird/**'
+        default: check
 
 permissions:
   contents: read
 
+concurrency:
+  group: tinybird-deploy
+  cancel-in-progress: false
+
 jobs:
-  validate:
-    if: github.event_name == 'push' || github.event.inputs.target_job == 'deploy-staging' || github.event.inputs.target_job == 'validate'
-    name: Validate Release
+  tinybird:
+    name: Tinybird ${{ inputs.action }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-
-    defaults:
-      run:
-        working-directory: './tinybird'
-    services:
-      tinybird:
-        image: tinybirdco/tinybird-local:latest
-        ports:
-          - 7181:7181
+    env:
+      TINYBIRD_HOST: ${{ vars.TINYBIRD_HOST }}
+      TINYBIRD_TOKEN: ${{ secrets.TINYBIRD_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Tinybird CLI
-        run: curl https://tinybird.co | sh
+      - name: Read the pinned commit
+        id: pin
+        run: |
+          pin="$(tr -d '[:space:]' < tinybird.pin)"
+          if ! [[ "$pin" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "tinybird.pin must hold one full commit hash of arielperez82/web-analytics" >&2
+            exit 1
+          fi
+          echo "ref=$pin" >> "$GITHUB_OUTPUT"
 
-      - name: Build project
-        run: tb build
-
-      - name: Run Tinybird tests
-        run: tb test run
-
-      #  - name: Run Python tests
-      #    run: |
-      #      pip install pytest pyyaml
-      #      PYTHONPATH=ree_data_tracker/src pytest ree_data_tracker/tests
-
-      - name: Deployment check
-        run: tb --cloud --host ${{ vars.TINYBIRD_HOST }} --token ${{ secrets.TINYBIRD_TOKEN }} deploy --check
-
-  deploy-staging:
-    if: github.event_name == 'push' || github.event.inputs.target_job == 'deploy-staging'
-    name: Deploy to Tinybird Staging
-    needs: validate
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-    defaults:
-      run:
-        working-directory: './tinybird'
-    permissions:
-      contents: write
-    steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
-          fetch-tags: true
+          repository: arielperez82/web-analytics
+          ref: ${{ steps.pin.outputs.ref }}
+          path: web-analytics
 
-      - name: Configure Git
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web-analytics/package.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web-analytics/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web-analytics/pnpm-lock.yaml
+
+      - name: Install the pinned Tinybird project
+        working-directory: web-analytics
+        run: pnpm install --frozen-lockfile --filter "@web-analytics/tinybird..."
+
+      - name: Check
+        if: inputs.action == 'check'
+        working-directory: web-analytics/apps/tinybird
+        run: pnpm exec tinybird deploy --check
+
+      - name: Stage
+        if: inputs.action == 'stage'
+        working-directory: web-analytics/apps/tinybird
+        run: pnpm exec tinybird deploy --no-auto
+
+      - name: Promote
+        if: inputs.action == 'promote'
         run: |
-          git config user.name "Github Actions"
-          git config user.email "github-actions@github.com"
-
-      - name: Show diff between main and latest production deployment
-        run: |
-          # Find the latest tinybird-production-* tag
-          LATEST_PROD_TAG=$(git tag --list 'tinybird-production-*' --sort=-creatordate | head -n 1)
-          if [ -z "$LATEST_PROD_TAG" ]; then
-            echo "No production deployment tag found."
-            exit 0
-          fi
-          echo "🔍 Commits in main not in $LATEST_PROD_TAG (i.e., what will change in staging vs production):"
-          git log $LATEST_PROD_TAG..origin/main --oneline
-
-      - name: Install Tinybird CLI
-        run: |
-          curl https://tinybird.co | sh
-
-      - name: Deploy to Tinybird Staging
-        run: |
-          tb --cloud --host ${{ vars.TINYBIRD_HOST }} --token ${{ secrets.TINYBIRD_TOKEN }} deployment create
-
-      - name: Tag repo with Tinybird Staging Deployment ID
-        if: success()
-        run: |
-          git fetch --tags
-          DEPLOYMENT_ID=$(tb --cloud --host ${{ vars.TINYBIRD_HOST }} --token ${{ secrets.TINYBIRD_TOKEN }} deployment ls | awk '/Staging/ { print $2 }')
-          if [ -z "$DEPLOYMENT_ID" ]; then
-            echo "No deployment ID found, skipping tag."
-            exit 0
-          fi
-          TAG="tinybird-staging-$DEPLOYMENT_ID"
-          git tag "$TAG"
-          git push origin "$TAG"
-
-  promote:
-    name: Promote to Tinybird Production
-    if: github.event.inputs.target_job == 'promote'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-    defaults:
-      run:
-        working-directory: './tinybird'
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure Git
-        run: |
-          git config user.name "Github Actions"
-          git config user.email "github-actions@github.com"
-
-      - name: Install Tinybird CLI
-        run: |
-          curl https://tinybird.co | sh
-
-      - name: Promote to Tinybird Production
-        run: |
-          # Get the list of deployments and look for any with status "Staging"
-          STAGING_DEPLOYMENT=$(tb --cloud --cloud --host ${{ vars.TINYBIRD_HOST }} --token ${{ secrets.TINYBIRD_TOKEN }} deployment ls | grep -i "Staging" || true)
-
-          if [ -z "$STAGING_DEPLOYMENT" ]; then
-            echo "✅ No staging deployment to promote."
-          else
-            echo "🚀 Staging deployment found. Promoting to production..."
-            tb --cloud --host ${{ vars.TINYBIRD_HOST }} --token ${{ secrets.TINYBIRD_TOKEN }} deployment promote
-          fi
-
-      - name: Tag repo with Tinybird Production Deployment ID
-        if: success()
-        run: |
-          git fetch --tags
-          DEPLOYMENT_ID=$(tb --cloud --host ${{ vars.TINYBIRD_HOST }} --token ${{ secrets.TINYBIRD_TOKEN }} deployment ls | awk '/Production/ { print $2 }')
-          if [ -z "$DEPLOYMENT_ID" ]; then
-            echo "No deployment ID found, skipping tag."
-            exit 0
-          fi
-          TAG="tinybird-production-$DEPLOYMENT_ID"
-          git tag "$TAG"
-          git push origin "$TAG"
+          pipx install tinybird==5.0.3
+          printf 'y\n' | TB_VERSION_WARNING=0 tb --cloud --host "$TINYBIRD_HOST" --token "$TINYBIRD_TOKEN" deployment promote

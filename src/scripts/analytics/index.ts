@@ -5,7 +5,6 @@ import { initTinybirdAnalytics } from 'tinybird-analytics'
 const analytics = initTinybirdAnalytics({
   token: import.meta.env.PUBLIC_TINYBIRD_TRACKER_TOKEN,
   host: import.meta.env.PUBLIC_TINYBIRD_HOST,
-  datasource: 'analytics_events',
   storage: 'localStorage',
   domain: 'adaptivealchemist.com',
   tenantId: 'the-adaptive-alchemist',

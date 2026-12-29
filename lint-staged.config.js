@@ -19,11 +19,5 @@ export default {
     "*.{css,astro}":  () => [
       "pnpm run lint:format:css:fix",
       "pnpm run lint:styles:fix"
-    ],
-    "tinybird/**/*.{pipe,datasource,njjson,json,sql,yaml}":  () => [
-      "pnpm run test:tinybird"
-    ],
-    "tinybird/**/*.{pipe,datasource}": () => [
-      "pnpm run check:tinybird"
     ]
   }
