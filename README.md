@@ -122,7 +122,7 @@ SITE_URL=https://yourdomain.com
 
 2. **Tinybird Setup**:
    - Create a new Tinybird workspace
-   - Deploy the datasources and endpoints from `tinybird/`
+   - Deploy the analytics project pinned in `tinybird.pin` (see Analytics Deployment below)
    - Configure the analytics plugin
 
 3. **Resend Setup**:
@@ -152,10 +152,9 @@ pnpm dev
 #### Type Checking & Validation
 
 - `pnpm check:astro` - Check Astro types and configuration
-- `pnpm check:tinybird` - Check Tinybird deployment configuration
 - `pnpm check:supabase` - Validate Supabase Edge Functions (checks imports, types, and syntax)
 - `pnpm check:supabase <function-name>` - Validate a specific function (e.g., `pnpm check:supabase send-newsletter`)
-- `pnpm check` - Run all type checks (Astro + Tinybird + Supabase)
+- `pnpm check` - Run all type checks (Astro + Supabase)
 
 #### Linting & Formatting
 
@@ -179,11 +178,6 @@ pnpm dev
 - `pnpm lint:styles:fix` - Fix Stylelint issues automatically
 - `pnpm lint:md` - Check markdown files
 - `pnpm lint:md:fix` - Fix markdown issues automatically
-
-#### Tinybird Analytics
-
-- `pnpm test:tinybird` - Run Tinybird tests
-- `pnpm build:tinybird` - Build Tinybird resources
 
 #### Newsletter & Content
 
@@ -239,7 +233,7 @@ The project includes configuration files for consistent development:
 
 ### Continuous Quality Checks
 
-- **Type Checking** - Astro and Tinybird configurations are validated
+- **Type Checking** - Astro and Supabase configurations are validated
 - **Build Validation** - Ensures the project builds successfully
 - **Deployment Checks** - Validates deployment configuration before release
 
@@ -265,11 +259,7 @@ The project includes configuration files for consistent development:
 │   │   ├── send-newsletter/
 │   │   └── unsubscribe/
 │   └── migrations/           # Database migrations
-├── tinybird/                 # Analytics configuration
-│   ├── datasources/          # Data ingestion
-│   ├── endpoints/            # API endpoints
-│   ├── materializations/     # Data aggregations
-│   └── web_vitals/           # Performance monitoring
+├── tinybird.pin              # Commit of arielperez82/web-analytics whose Tinybird project is deployed
 ├── scripts/                  # Build and utility scripts
 └── [config files]            # Various configuration files
 ```
@@ -359,13 +349,10 @@ The project uses GitHub Actions for comprehensive CI/CD automation with multiple
 
 #### 📊 Analytics Deployment (`deploy-tinybird.yml`)
 
-- **Trigger**: Push to `main` with Tinybird changes or manual dispatch
-- **Process**:
-  - Validates Tinybird configurations and runs tests
-  - Deploys to staging environment
-  - Supports promotion to production
-  - Creates deployment tags for version tracking
-- **Features**: Multi-stage deployment with validation and rollback capabilities
+- **Trigger**: Manual dispatch only, with an action: `check`, `stage` or `promote`
+- **What it deploys**: the Tinybird project of `arielperez82/web-analytics` at the commit in `tinybird.pin`. This repository holds no Tinybird definitions of its own
+- **Process**: `check` validates against the workspace, `stage` uploads without going live, `promote` makes the staged deployment live
+- **Changing what is deployed**: edit `tinybird.pin` to another full commit hash, then run `check`, `stage` and `promote`
 
 #### 🔧 Backend Deployment (`deploy-supabase-edge-functions.yml`)
 

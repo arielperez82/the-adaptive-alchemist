@@ -3,7 +3,7 @@ allowBuilds:
   esbuild: true
   sharp: true
   supabase: true
-  tinybird-analytics@https://codeload.github.com/arielperez82/web-analytics/tar.gz/78941923e27f9de6c0778926137d4e84ded4222d#path:/client: true
+  tinybird-analytics@https://codeload.github.com/arielperez82/web-analytics/tar.gz/bd3125a541173b19c946af4a5d4ad0df55de05a3#path:/packages/client: true
 
 minimumReleaseAgeExclude:
   - linkify-it@5.0.5
